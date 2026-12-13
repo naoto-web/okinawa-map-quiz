@@ -71,6 +71,8 @@ button { font: inherit; color: inherit; }
 .lb.ok, .lb.ng { font-size: 14px; color: #fff; text-shadow: none; padding: 2px 8px; border-radius: 12px; transform: translate(-50%, -135%); }
 .lb.ok { background: #1e9455; }
 .lb.ng { background: #cf4037; }
+/* となりの町名（正解発表のとき）：答えより目立たないように、少しうすく */
+.lb.nb { font-size: 12px; font-weight: 600; color: #46566a; }
 .lb.sel { font-size: 14px; color: #fff; text-shadow: none; padding: 2px 8px; border-radius: 12px; background: #0b7fab; }
 .mapbtns { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; }
 .chip { border: 1px solid #c9d1da; background: rgba(255,255,255,.95); border-radius: 18px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }

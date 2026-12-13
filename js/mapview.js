@@ -218,7 +218,8 @@ var MapView = (function () {
   function setLabels(list) {
     labels = list.map(function (l) {
       var el = document.createElement('div');
-      el.className = 'lb' + (l.cls ? ' ' + l.cls : '');
+      // cls＝必ず出す印（ok・ng・sel）／look＝見た目だけ変える（nb＝となりの町名・重なったら出さない）
+      el.className = 'lb' + (l.cls ? ' ' + l.cls : '') + (l.look ? ' ' + l.look : '');
       el.textContent = l.text;
       return { l: l, el: el };
     });
@@ -235,7 +236,9 @@ var MapView = (function () {
       var p = map.project(x.l.at);
       var big = !!x.l.cls;
       var w = x.l.text.length * (big ? 15 : 12.5) + (big ? 18 : 4), h = big ? 24 : 16;
-      var box = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
+      // 答えの名前（ok・ng）は少し上にずらして出しているので、重なりを調べる枠も上にずらす
+      var dy = x.l.cls === 'ok' || x.l.cls === 'ng' ? -h * 0.85 : 0;
+      var box = [p.x - w / 2, p.y - h / 2 + dy, p.x + w / 2, p.y + h / 2 + dy];
       var out = box[2] < 0 || box[3] < 0 || box[0] > W || box[1] > H;
       var hit = !big && placed.some(function (q) { return box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]; });
       if (out || hit) { x.el.style.display = 'none'; return; }

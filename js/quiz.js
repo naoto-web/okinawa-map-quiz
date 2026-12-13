@@ -110,6 +110,8 @@ var Quiz = (function () {
       var t = Data.cityTane(it.id);
       if (t) html += '<p class="tane">' + UI.esc(t) + '</p>';
     } else {
+      var nb = neighborItems(it);
+      if (nb.length) html += '<p class="info"><span class="k">となり</span>' + nb.map(function (x) { return UI.esc(x.name); }).join('・') + '</p>';
       html += Data.machiDetailHtml(it);
     }
     return html;
@@ -151,17 +153,31 @@ var Quiz = (function () {
       MapView.mark(picked.id, 'ng');
       lbs.push({ text: picked.name, at: picked.c, cls: 'ng' });
     }
+    // 町名当てでは、となりの町名も地図に出す（どこにあるか、まわりとの位置で覚えられるように・12/14 Naoto）
+    var nbs = S.set.mode === 'machi' ? neighborItems(it) : [];
+    nbs.forEach(function (x) {
+      if (picked && x.id === picked.id) return;
+      lbs.push({ text: x.name, at: x.c, pri: 1000 + (x.p || 0), look: 'nb' });
+    });
     MapView.setLabels(lbs);
     sheet(areaDetail(it, ok, picked ? picked.name : '') + nextButton());
     if (S.set.mode === 'machi') {
-      // 町は小さいので、正解（とまちがえて押した所）のまわり約1kmに寄って形を見せる
-      var pts = [it.c].concat(!ok && picked ? [picked.c] : []);
+      // 町は小さいので、正解（とまちがえて押した所）のまわり約1kmに寄って形を見せる。
+      // となりの町の名前も入るように広げるが、名前の位置が約3kmより遠いもの（大きい町）は広げる目安にしない
+      var near = nbs.filter(function (x) { return Math.abs(x.c[0] - it.c[0]) < 0.03 && Math.abs(x.c[1] - it.c[1]) < 0.03; });
+      var pts = [it.c].concat(!ok && picked ? [picked.c] : []).concat(near.map(function (x) { return x.c; }));
       var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
-      var m = 0.011;
+      var m = near.length ? 0.004 : 0.011;
       MapView.fit([Math.min.apply(null, xs) - m, Math.min.apply(null, ys) - m, Math.max.apply(null, xs) + m, Math.max.apply(null, ys) + m]);
     } else {
       MapView.reveal(it.c);
     }
+  }
+
+  function neighborItems(it) {
+    var byId = {};
+    S.set.items.forEach(function (x) { byId[x.id] = x; });
+    return (it.nb || []).map(function (id) { return byId[id]; }).filter(Boolean);
   }
 
   function onPick(id) {

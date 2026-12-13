@@ -123,15 +123,50 @@ var Data = (function () {
     return loadMachi(code).then(function (m) {
       var others = cities.filter(function (f) { return f.properties.id !== code; });
       var feats = machiFeatures(m, hard);
+      var nbs = neighbors(feats);
       return {
         mode: mode, sub: sub, title: cityName(code) + 'の町名' + (machiLevels(code) ? (hard ? '（難しい）' : '（標準）') : ''),
         items: feats.map(function (f) {
           var p = f.properties;
-          return { id: p.id, key: 'm:' + code + ':' + p.id, name: p.n, yomi: p.y || '', c: p.c, p: p.p, f: p.f };
+          return { id: p.id, key: 'm:' + code + ':' + p.id, name: p.n, yomi: p.y || '', c: p.c, p: p.p, f: p.f, nb: nbs[p.id] || [] };
         }),
         areas: fc(feats), ctx: fc(others), bounds: cityById[code].properties.b, roads: true
       };
     });
+  }
+
+  // となりの町名：境界の点を2つ以上共有している形どうし（どれも同じ境界の線から作ったので、接している所は点がそろう）
+  // → { 町名のid: [となりのid, ...] }
+  function neighbors(feats) {
+    var owners = {}, shared = {};
+    feats.forEach(function (f) {
+      var id = f.properties.id, seen = {};
+      f.geometry.coordinates.forEach(function (poly) {
+        poly.forEach(function (ring) {
+          ring.forEach(function (pt) {
+            var k = pt[0] + ',' + pt[1];
+            if (seen[k]) return;
+            seen[k] = true;
+            (owners[k] = owners[k] || []).push(id);
+          });
+        });
+      });
+    });
+    Object.keys(owners).forEach(function (k) {
+      var o = owners[k];
+      for (var i = 0; i < o.length; i++) {
+        for (var j = 0; j < o.length; j++) {
+          if (i === j) continue;
+          var a = shared[o[i]] = shared[o[i]] || {};
+          a[o[j]] = (a[o[j]] || 0) + 1;
+        }
+      }
+    });
+    var out = {};
+    Object.keys(shared).forEach(function (id) {
+      out[id] = Object.keys(shared[id]).filter(function (x) { return shared[id][x] >= 2; });
+    });
+    return out;
   }
 
   // 標準と難しいで町名がちがう市町村か（首里◯◯町→首里 など、まとめた町名がある所）
