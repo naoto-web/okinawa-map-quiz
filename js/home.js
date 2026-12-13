@@ -68,7 +68,8 @@ var Home = (function () {
     html += '<p class="credit">成績はこのスマホの中だけに残ります（機種変更の前に「成績を書き出す」）。<br>' +
       '境界：令和2年国勢調査 町丁・字等別境界データ（<a href="https://geoshape.ex.nii.ac.jp/ka/" target="_blank" rel="noopener">Geoshapeリポジトリ・CODH作成</a>）。丁目は1つの町名にまとめています。<br>' +
       '道路：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors（有志が書く地図なので、線の抜け・古い道がありえます）。<br>' +
-      '航空写真：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>。話のタネ：沖縄県・市町村・国の公式ページで確かめたものだけ。</p>';
+      '航空写真：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>。話のタネ：沖縄県・市町村・国の公式ページで確かめたものだけ。<br>' +
+      '町名の読みがな：日本郵便の郵便番号データ（合わなかった町名は空欄）。</p>';
 
     UI.$('home').innerHTML = html;
   }

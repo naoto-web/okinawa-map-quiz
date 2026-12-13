@@ -124,7 +124,7 @@ var Data = (function () {
         mode: mode, sub: sub, title: cityName(sub) + 'の町名',
         items: m.features.map(function (f) {
           var p = f.properties;
-          return { id: p.id, key: 'm:' + sub + ':' + p.id, name: p.n, yomi: '', c: p.c, p: p.p, f: p.f };
+          return { id: p.id, key: 'm:' + sub + ':' + p.id, name: p.n, yomi: p.y || '', c: p.c, p: p.p, f: p.f };
         }),
         areas: m, ctx: fc(others), bounds: cityById[sub].properties.b, roads: true
       };
