@@ -2,7 +2,7 @@
 // 「写真」を押したときだけ、地理院の航空写真を下に敷く
 var MapView = (function () {
   var map = null, loaded = false, waitFns = [];
-  var labels = [], labelBox = null, tapFn = null, photoOn = false, homeBounds = null, roadTone = '#a3adb8';
+  var labels = [], labelBox = null, tapFn = null, photoOn = false, homeBounds = null, roadTone = '#a3adb8', areaTone = '#7d8a98';
   var EMPTY = { type: 'FeatureCollection', features: [] };
   var STATE = ['coalesce', ['feature-state', 's'], ''];
 
@@ -153,6 +153,11 @@ var MapView = (function () {
       map.setPaintProperty('ctx-fill', 'fill-color', set.mode === 'road' ? '#ffffff' : '#eceff2');
       // 町名当てでは道はうすく細く（町の形のほうを目立たせる）
       roadTone = set.mode === 'machi' ? '#c9d0d8' : '#a3adb8';
+      // 町名当ての区切り線は太く濃く（細いと道と見分けにくい＝12/14 Naoto）
+      map.setPaintProperty('area-line', 'line-width', set.mode === 'machi'
+        ? ['interpolate', ['linear'], ['zoom'], 9, 1.4, 12, 2.4, 15, 3.4]
+        : ['interpolate', ['linear'], ['zoom'], 8, 0.7, 13, 1.6]);
+      areaTone = set.mode === 'machi' ? '#4f5d6e' : '#7d8a98';
       map.setPaintProperty('road-line', 'line-width', set.mode === 'machi' ? ['match', ['get', 'g'], 'kokudo', 1.6, 1] : ['match', ['get', 'g'], 'kokudo', 2.2, 1.5]);
       highlightRoad(null);
       homeBounds = set.bounds;
@@ -246,7 +251,7 @@ var MapView = (function () {
     var op = ['case', ['==', STATE, ''], photoOn ? 0.08 : 1, photoOn ? 0.55 : 1];
     map.setPaintProperty('area-fill', 'fill-opacity', op);
     map.setPaintProperty('ctx-fill', 'fill-opacity', photoOn ? 0.08 : 1);
-    map.setPaintProperty('area-line', 'line-color', photoOn ? '#ffffff' : '#7d8a98');
+    map.setPaintProperty('area-line', 'line-color', photoOn ? '#ffffff' : areaTone);
     map.setPaintProperty('ctx-line', 'line-color', photoOn ? '#ffffff' : '#c0c8d1');
     map.setPaintProperty('road-line', 'line-color', photoOn ? '#ffe9a8' : roadTone);
   }
