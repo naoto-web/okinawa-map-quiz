@@ -1,0 +1,121 @@
+/* 沖縄地図クイズ：白い背景・スマホ優先 */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  color: #1f2a37; background: #fff; font-size: 16px; line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+
+.view { min-height: 100%; }
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 14px 16px 10px; padding-top: calc(14px + env(safe-area-inset-top));
+  border-bottom: 1px solid #e6eaef; background: #fff; position: sticky; top: 0; z-index: 5;
+}
+.top h1 { font-size: 19px; margin: 0; }
+.page { max-width: 640px; margin: 0 auto; padding: 14px 14px 40px; }
+
+.btn {
+  border: 1px solid #c9d1da; background: #fff; border-radius: 10px; padding: 11px 14px;
+  font-weight: 600; cursor: pointer; min-height: 46px;
+}
+.btn:active { background: #f1f4f7; }
+.btn.primary { background: #0b7fab; border-color: #0b7fab; color: #fff; }
+.btn.primary:active { background: #096a8f; }
+.btn.small { padding: 6px 10px; min-height: 34px; font-size: 13px; }
+.btn:disabled { opacity: .45; }
+.btn.wide { width: 100%; }
+
+.card { border: 1px solid #e1e6ec; border-radius: 14px; padding: 14px; margin-bottom: 14px; background: #fff; }
+.card h2 { font-size: 17px; margin: 0 0 2px; }
+.desc { margin: 0 0 10px; color: #5b6777; font-size: 14px; }
+.seg { display: flex; border: 1px solid #c9d1da; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+.seg button { flex: 1; border: 0; background: #fff; padding: 9px 4px; font-size: 14px; cursor: pointer; border-right: 1px solid #c9d1da; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: #e3f3f9; color: #075d7d; font-weight: 700; }
+.sel { width: 100%; font: inherit; padding: 10px; border: 1px solid #c9d1da; border-radius: 10px; background: #fff; margin-bottom: 10px; }
+.prog { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: #5b6777; }
+.bar { flex: 1; height: 8px; background: #edf0f3; border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #35b46a; }
+.acts { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
+.acts .btn { padding: 10px 4px; font-size: 14px; }
+.sub-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.sub-acts .btn { font-size: 13px; padding: 8px 4px; }
+.credit { font-size: 12px; color: #6b7785; line-height: 1.7; }
+.credit a { color: #0b7fab; }
+
+/* クイズ・地図の画面 */
+.view-map { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.qbar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top));
+  border-bottom: 1px solid #e6eaef; background: #fff; min-height: 62px;
+}
+.iconbtn { width: 40px; height: 40px; border: 1px solid #c9d1da; border-radius: 50%; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; flex: none; }
+.qtext { flex: 1; min-width: 0; }
+.qmain { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.qmain b { color: #0b7fab; }
+.qsub { font-size: 13px; color: #5b6777; }
+.qcount { font-size: 14px; color: #5b6777; flex: none; text-align: right; }
+.qcount .again { display: block; font-size: 11px; color: #c0582b; }
+.mapwrap { position: relative; flex: 1; min-height: 0; background: #d7ebf7; }
+#map { position: absolute; inset: 0; }
+.labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lb {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: #2b3745;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+/* 答えの名前は、形をかくさないように少し上にずらして出す */
+.lb.ok, .lb.ng { font-size: 14px; color: #fff; text-shadow: none; padding: 2px 8px; border-radius: 12px; transform: translate(-50%, -135%); }
+.lb.ok { background: #1e9455; }
+.lb.ng { background: #cf4037; }
+.lb.sel { font-size: 14px; color: #fff; text-shadow: none; padding: 2px 8px; border-radius: 12px; background: #0b7fab; }
+.mapbtns { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.chip { border: 1px solid #c9d1da; background: rgba(255,255,255,.95); border-radius: 18px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.chip.on { background: #0b7fab; border-color: #0b7fab; color: #fff; }
+.maplibregl-ctrl-attrib { font-size: 10px; }
+
+.sheet {
+  flex: none; max-height: 56%; overflow-y: auto; background: #fff; border-top: 1px solid #dfe4ea;
+  padding: 12px 14px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.res { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.res.ok { color: #1e9455; }
+.res.ng { color: #cf4037; }
+.ans { font-size: 17px; font-weight: 700; }
+.ans small { font-weight: 400; color: #5b6777; font-size: 13px; margin-left: 6px; }
+.info { margin: 4px 0 0; font-size: 14px; color: #3b4756; }
+.info .k { color: #6b7785; margin-right: 6px; }
+.tane { margin: 8px 0 0; padding: 8px 10px; background: #f3f8fb; border-left: 3px solid #0b7fab; border-radius: 4px; font-size: 14px; }
+.sheet .btn.wide { margin-top: 12px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choices .btn { font-size: 14px; padding: 8px 6px; line-height: 1.35; }
+.choices .btn.ok { background: #1e9455; border-color: #1e9455; color: #fff; opacity: 1; }
+.choices .btn.ng { background: #cf4037; border-color: #cf4037; color: #fff; opacity: 1; }
+.rchips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+.rchips .chip { flex: none; }
+.stat { font-size: 13px; color: #5b6777; margin-top: 6px; }
+
+/* 結果・一覧 */
+.score { font-size: 34px; font-weight: 800; text-align: center; margin: 10px 0 2px; }
+.score small { font-size: 16px; font-weight: 600; color: #5b6777; }
+.score-note { text-align: center; color: #5b6777; font-size: 14px; margin-bottom: 14px; }
+.list { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid #e1e6ec; border-radius: 12px; overflow: hidden; }
+.list li { display: flex; align-items: baseline; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #edf0f3; font-size: 15px; }
+.list li:last-child { border-bottom: 0; }
+.list .mk { width: 1.2em; font-weight: 800; flex: none; }
+.list .mk.ok { color: #1e9455; }
+.list .mk.ng { color: #cf4037; }
+.list .nm { flex: 1; min-width: 0; }
+.list .nm small { color: #6b7785; margin-left: 6px; font-size: 12px; }
+.list .ct { color: #5b6777; font-size: 13px; flex: none; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+h3.sec { font-size: 15px; margin: 16px 0 8px; }
+.empty { color: #6b7785; font-size: 14px; margin: 0 0 12px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1f2a37; color: #fff;
+  padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: 90%;
+}
