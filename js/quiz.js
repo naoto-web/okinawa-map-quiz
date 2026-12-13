@@ -1,6 +1,6 @@
 // quiz.js — クイズの進行。1回＝10問（苦手を多めに）か、通しで全部
 // 出す順：まだ出ていないもの → 前にまちがえたもの → 正解済み（まちがいの多い順・古い順）
-// まちがえた問題は、その回の最後にもう1回出す（もう1回の分は成績に数えない）
+// まちがえた問題は「通しで全部」のときだけ、その回の最後にもう1回出す（もう1回の分は成績に数えない）。10問は10問で終わり
 var Quiz = (function () {
   var S = null;
 
@@ -122,7 +122,8 @@ var Quiz = (function () {
     if (!q.again) {
       Store.record(q.it.key, ok);
       S.results.push({ it: q.it, ok: ok });
-      if (!ok) S.queue.push({ it: q.it, again: true });
+      // まちがえた問題のもう1回は「通しで全部」だけ。10問は10問で終わる（12/14 Naoto）
+      if (!ok && S.kind === 'all') S.queue.push({ it: q.it, again: true });
     }
   }
 
