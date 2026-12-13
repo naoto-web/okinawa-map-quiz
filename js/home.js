@@ -102,6 +102,8 @@ var Home = (function () {
       render();
     } else if (e.target.id === 'fileImport' && e.target.files[0]) {
       importData(e.target.files[0]);
+      // 同じファイルをもう1回選んでも反応するように、選択を空に戻す（やめた直後のやり直し用）
+      e.target.value = '';
     }
   });
   UI.$('btnWeakBack').addEventListener('click', function () { render(); UI.show('home'); });
