@@ -1,11 +1,13 @@
 // home.js — ホーム（3つのクイズの入口）・苦手な順の一覧・成績の書き出しと読み込み
 var Home = (function () {
   var SET_KEY = 'okimap_set';
-  var set = { citySub: 'honto', roadSub: 'kokudo', machi: '47201' };
+  // machiLv＝町名当ての難易度（std＝標準：首里◯◯町→首里 のようにまとめる／hard＝難しい：細かく分けたまま）
+  var set = { citySub: 'honto', roadSub: 'kokudo', machi: '47201', machiLv: 'std' };
   try {
     var saved = JSON.parse(localStorage.getItem(SET_KEY));
     if (saved) Object.keys(set).forEach(function (k) { if (saved[k]) set[k] = saved[k]; });
     if (['honto', 'shuhen', 'saki'].indexOf(set.citySub) < 0) set.citySub = 'honto';
+    if (['std', 'hard'].indexOf(set.machiLv) < 0) set.machiLv = 'std';
   } catch (e) {
     // 前回の選択（本島／離島など）が読めないだけ＝初期の選択で始める
   }
@@ -51,13 +53,17 @@ var Home = (function () {
       seg('roadSub', [['kokudo', '国道など ' + nKoku], ['kendo', '県道 ' + nKen], ['all', '両方 ' + (nKoku + nKen)]]) +
       prog(Store.count(roadKeys), roadKeys.length) + acts('road') + '</section>';
 
+    var hard = set.machiLv === 'hard';
+    var mcnt = Data.machiCount(mc.id, hard);
     html += '<section class="card"><h2>③ 町名当て</h2><p class="desc">市町村を選ぶ →「国場はどこ？」→ 地図を押す</p>' +
       '<select class="sel" id="selMachi">' + cities.map(function (c) {
-        return '<option value="' + c.id + '"' + (c.id === mc.id ? ' selected' : '') + '>' + UI.esc(c.n) + '（' + c.m + '）</option>';
+        return '<option value="' + c.id + '"' + (c.id === mc.id ? ' selected' : '') + '>' + UI.esc(c.n) + '（' + Data.machiCount(c.id, hard).n + '）</option>';
       }).join('') + '</select>' +
-      prog(Store.countPrefix('m:' + mc.id + ':'), mc.m) +
-      (mc.m < 4 ? '<p class="empty">町名が' + mc.m + '個しかないので、クイズにはなりません（地図では見られます）。</p>' : '') +
-      acts('machi', mc.m < 4) + '</section>';
+      (Data.machiLevels(mc.id) ? seg('machiLv', [['std', '標準 ' + mc.ms], ['hard', '難しい ' + mc.m]]) +
+        '<p class="desc">' + (hard ? '首里赤田町・石川伊波などを1つずつ分けて出します' : '首里◯◯町→首里、石川◯◯→石川 のようにまとめて出します') + '</p>' : '') +
+      prog(Store.countPrefix('m:' + mc.id + ':', mcnt.skip), mcnt.n) +
+      (mcnt.n < 4 ? '<p class="empty">町名が' + mcnt.n + '個しかないので、クイズにはなりません（地図では見られます）。</p>' : '') +
+      acts('machi', mcnt.n < 4) + '</section>';
 
     html += '<div class="sub-acts">' +
       '<button type="button" class="btn" id="btnWeak">苦手な順の一覧</button>' +
@@ -74,7 +80,11 @@ var Home = (function () {
     UI.$('home').innerHTML = html;
   }
 
-  function subOf(mode) { return mode === 'city' ? set.citySub : mode === 'road' ? set.roadSub : set.machi; }
+  function subOf(mode) {
+    if (mode === 'city') return set.citySub;
+    if (mode === 'road') return set.roadSub;
+    return set.machi + (set.machiLv === 'hard' && Data.machiLevels(set.machi) ? ':h' : '');
+  }
 
   UI.$('home').addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -114,7 +124,10 @@ var Home = (function () {
     var p = key.split(':');
     if (p[0] === 'c') return { g: '市町村', n: Data.cityName(p[1]), y: Data.cityYomi(p[1]) };
     if (p[0] === 'r') return Data.road(p[1]) ? { g: '道路', n: Data.roadLabel(p[1]), y: '' } : null;
-    return { g: '町名', n: p.slice(2).join(':'), y: Data.cityName(p[1]) };
+    // 標準でまとめた町名のキーは「m:コード:std:首里」
+    var nm = p.slice(2).join(':');
+    if (nm.indexOf('std:') === 0) nm = nm.slice(4) + '（標準）';
+    return { g: '町名', n: nm, y: Data.cityName(p[1]) };
   }
 
   function renderWeak() {

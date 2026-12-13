@@ -78,10 +78,12 @@ var Store = (function () {
   }
 
   // 頭が prefix のキーを数える（町名は地図を読み込む前でも数えられるように）
-  function countPrefix(prefix) {
+  // skip：数えないキー（{ キー: true }）。skip.std が true なら、標準でまとめた町名（m:コード:std:名前）も数えない
+  function countPrefix(prefix, skip) {
     var r = { ok: 0, ng: 0 };
     Object.keys(data.items).forEach(function (k) {
       if (k.indexOf(prefix) !== 0) return;
+      if (skip && (skip[k] || (skip.std && k.indexOf(prefix + 'std:') === 0))) return;
       if (data.items[k].last === 'ok') r.ok++;
       if (data.items[k].last === 'ng') r.ng++;
     });

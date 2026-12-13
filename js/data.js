@@ -118,17 +118,37 @@ var Data = (function () {
         ctxLabels: cityLabels(land)
       });
     }
-    return loadMachi(sub).then(function (m) {
-      var others = cities.filter(function (f) { return f.properties.id !== sub; });
+    // 町名：sub＝「市町村コード」（標準）か「市町村コード:h」（難しい）
+    var code = String(sub).split(':')[0], hard = machiLevels(code) && /:h$/.test(sub);
+    return loadMachi(code).then(function (m) {
+      var others = cities.filter(function (f) { return f.properties.id !== code; });
+      var feats = machiFeatures(m, hard);
       return {
-        mode: mode, sub: sub, title: cityName(sub) + 'の町名',
-        items: m.features.map(function (f) {
+        mode: mode, sub: sub, title: cityName(code) + 'の町名' + (machiLevels(code) ? (hard ? '（難しい）' : '（標準）') : ''),
+        items: feats.map(function (f) {
           var p = f.properties;
-          return { id: p.id, key: 'm:' + sub + ':' + p.id, name: p.n, yomi: p.y || '', c: p.c, p: p.p, f: p.f };
+          return { id: p.id, key: 'm:' + code + ':' + p.id, name: p.n, yomi: p.y || '', c: p.c, p: p.p, f: p.f };
         }),
-        areas: m, ctx: fc(others), bounds: cityById[sub].properties.b, roads: true
+        areas: fc(feats), ctx: fc(others), bounds: cityById[code].properties.b, roads: true
       };
     });
+  }
+
+  // 標準と難しいで町名がちがう市町村か（首里◯◯町→首里 など、まとめた町名がある所）
+  function machiLevels(code) { return !!(cityById[code] && cityById[code].properties.ms); }
+  // 標準＝まとめられた町名を外して、まとめた形を足す／難しい＝細かく分けたまま
+  function machiFeatures(m, hard) {
+    if (hard || !m.std) return m.features;
+    return m.features.filter(function (f) { return !m.std.of[f.properties.id]; }).concat(m.std.features);
+  }
+  // ホームで数える：その難易度の町名の数と、成績を数えるときに外すキー
+  function machiCount(code, hard) {
+    var p = cityById[code].properties;
+    if (!p.ms) return { n: p.m, skip: null };
+    var skip = {};
+    if (hard) skip.std = true;
+    else (p.hx || []).forEach(function (n) { skip['m:' + code + ':' + n] = true; });
+    return { n: hard ? p.m : p.ms, skip: skip };
   }
 
   function roadKeys(sub) {
@@ -140,7 +160,7 @@ var Data = (function () {
   }
 
   return {
-    prepare: prepare, loadMachi: loadMachi, cityName: cityName, cityYomi: cityYomi, cityTane: cityTane, cityList: cityList,
+    prepare: prepare, loadMachi: loadMachi, machiLevels: machiLevels, machiCount: machiCount, cityName: cityName, cityYomi: cityYomi, cityTane: cityTane, cityList: cityList,
     roadLabel: roadLabel, roadInfo: roadInfo, roadDetailHtml: roadDetailHtml, machiDetailHtml: machiDetailHtml, roadKeys: roadKeys, cityKeys: cityKeys,
     road: function (id) { return roadById[id]; }
   };
