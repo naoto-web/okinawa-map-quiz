@@ -1,4 +1,4 @@
-// home.js — ホーム（3つのクイズの入口）・苦手な順の一覧・成績の書き出しと読み込み
+// home.js — ホーム（市町村当て・町名当ての入口）・苦手な順の一覧・成績の書き出しと読み込み
 var Home = (function () {
   var SET_KEY = 'okimap_set';
   // machiLv＝町名当ての難易度（std＝標準：首里◯◯町→首里 のようにまとめる／hard＝難しい：細かく分けたまま）
@@ -39,9 +39,8 @@ var Home = (function () {
 
   function render() {
     var cities = Data.cityList();
-    var cityKeys = Data.cityKeys(set.citySub), roadKeys = Data.roadKeys(set.roadSub);
+    var cityKeys = Data.cityKeys(set.citySub);
     var mc = cities.filter(function (c) { return c.id === set.machi; })[0] || cities[0];
-    var nKoku = Data.roadKeys('kokudo').length, nKen = Data.roadKeys('kendo').length;
     var html = '';
 
     html += '<section class="card"><h2>① 市町村当て</h2><p class="desc">「うるま市はどこ？」→ 地図を押す</p>' +
@@ -49,13 +48,11 @@ var Home = (function () {
         ['saki', '先島・大東 ' + Data.cityKeys('saki').length]]) +
       prog(Store.count(cityKeys), cityKeys.length) + acts('city') + '</section>';
 
-    html += '<section class="card"><h2>② 道路当て</h2><p class="desc">光った道が、58号・329号・330号などのどれかを選ぶ</p>' +
-      seg('roadSub', [['kokudo', '国道など ' + nKoku], ['kendo', '県道 ' + nKen], ['all', '両方 ' + (nKoku + nKen)]]) +
-      prog(Store.count(roadKeys), roadKeys.length) + acts('road') + '</section>';
+    // 道路当ては12/14にホームから外した（Naoto「道路当てはいらない」）。道の線は町名当ての地図で使うのでデータは残す
 
     var hard = set.machiLv === 'hard';
     var mcnt = Data.machiCount(mc.id, hard);
-    html += '<section class="card"><h2>③ 町名当て</h2><p class="desc">市町村を選ぶ →「国場はどこ？」→ 地図を押す</p>' +
+    html += '<section class="card"><h2>② 町名当て</h2><p class="desc">市町村を選ぶ →「国場はどこ？」→ 地図を押す</p>' +
       '<select class="sel" id="selMachi">' + cities.map(function (c) {
         return '<option value="' + c.id + '"' + (c.id === mc.id ? ' selected' : '') + '>' + UI.esc(c.n) + '（' + Data.machiCount(c.id, hard).n + '）</option>';
       }).join('') + '</select>' +
@@ -131,10 +128,11 @@ var Home = (function () {
   }
 
   function renderWeak() {
-    var items = Store.all(), groups = { '市町村': [], '道路': [], '町名': [] };
+    var items = Store.all(), groups = { '市町村': [], '町名': [] };
     Object.keys(items).forEach(function (k) {
       var s = items[k], nm = nameOf(k);
-      if (!nm || !s.ng) return;
+      // 道路当ては外したので、前に解いた道路の成績は一覧に出さない（成績のデータには残っている）
+      if (!nm || !s.ng || !groups[nm.g]) return;
       groups[nm.g].push({ nm: nm, s: s, rate: s.ng / (s.ok + s.ng) });
     });
     var html = '';

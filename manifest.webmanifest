@@ -1,7 +1,7 @@
 {
   "name": "沖縄地図クイズ",
   "short_name": "沖縄地図",
-  "description": "沖縄の市町村・道路・町名を地図で覚えるクイズ",
+  "description": "沖縄の市町村・町名を地図で覚えるクイズ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
