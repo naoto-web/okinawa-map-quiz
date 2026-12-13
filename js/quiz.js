@@ -103,8 +103,8 @@ var Quiz = (function () {
     if (set.mode === 'city') {
       var t = Data.cityTane(it.id);
       if (t) html += '<p class="tane">' + UI.esc(t) + '</p>';
-    } else if (it.p != null) {
-      html += '<p class="info"><span class="k">人口</span>' + UI.comma(it.p) + '人（2020年の国勢調査）</p>';
+    } else {
+      html += Data.machiDetailHtml(it);
     }
     return html;
   }

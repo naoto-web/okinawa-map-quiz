@@ -89,6 +89,7 @@ button { font: inherit; color: inherit; }
 .info { margin: 4px 0 0; font-size: 14px; color: #3b4756; }
 .info .k { color: #6b7785; margin-right: 6px; }
 .tane { margin: 8px 0 0; padding: 8px 10px; background: #f3f8fb; border-left: 3px solid #0b7fab; border-radius: 4px; font-size: 14px; }
+.tane .k { color: #5b6777; font-size: 12px; }
 .sheet .btn.wide { margin-top: 12px; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .choices .btn { font-size: 14px; padding: 8px 6px; line-height: 1.35; }

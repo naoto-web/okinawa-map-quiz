@@ -56,6 +56,14 @@ var Data = (function () {
     return html;
   }
 
+  // 町名を答えたあとの説明：ここにあるもの（地図データから自動で拾った駅・名所・学校・店など）と人口
+  function machiDetailHtml(it) {
+    var html = '';
+    if (it.f && it.f.length) html += '<p class="tane"><span class="k">ここにあるもの</span><br>' + it.f.map(UI.esc).join('／') + '</p>';
+    if (it.p != null) html += '<p class="info"><span class="k">人口</span>' + UI.comma(it.p) + '人（2020年の国勢調査）</p>';
+    return html;
+  }
+
   function cityItem(f) {
     var p = f.properties;
     return { id: p.id, key: 'c:' + p.id, name: p.n, yomi: cityYomi(p.id), c: p.c };
@@ -116,7 +124,7 @@ var Data = (function () {
         mode: mode, sub: sub, title: cityName(sub) + 'の町名',
         items: m.features.map(function (f) {
           var p = f.properties;
-          return { id: p.id, key: 'm:' + sub + ':' + p.id, name: p.n, yomi: '', c: p.c, p: p.p };
+          return { id: p.id, key: 'm:' + sub + ':' + p.id, name: p.n, yomi: '', c: p.c, p: p.p, f: p.f };
         }),
         areas: m, ctx: fc(others), bounds: cityById[sub].properties.b, roads: true
       };
@@ -133,7 +141,7 @@ var Data = (function () {
 
   return {
     prepare: prepare, loadMachi: loadMachi, cityName: cityName, cityYomi: cityYomi, cityTane: cityTane, cityList: cityList,
-    roadLabel: roadLabel, roadInfo: roadInfo, roadDetailHtml: roadDetailHtml, roadKeys: roadKeys, cityKeys: cityKeys,
+    roadLabel: roadLabel, roadInfo: roadInfo, roadDetailHtml: roadDetailHtml, machiDetailHtml: machiDetailHtml, roadKeys: roadKeys, cityKeys: cityKeys,
     road: function (id) { return roadById[id]; }
   };
 })();
