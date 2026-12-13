@@ -91,6 +91,8 @@ button { font: inherit; color: inherit; }
 .tane { margin: 8px 0 0; padding: 8px 10px; background: #f3f8fb; border-left: 3px solid #0b7fab; border-radius: 4px; font-size: 14px; }
 .tane .k { color: #5b6777; font-size: 12px; }
 .sheet .btn.wide { margin-top: 12px; }
+.sheet .btn.pass { color: #5f6c7b; font-size: 14px; padding: 9px 8px; }
+.sheet > .btn.pass:first-child { margin-top: 0; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .choices .btn { font-size: 14px; padding: 8px 6px; line-height: 1.35; }
 .choices .btn.ok { background: #1e9455; border-color: #1e9455; color: #fff; opacity: 1; }

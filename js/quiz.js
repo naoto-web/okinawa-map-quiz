@@ -62,7 +62,7 @@ var Quiz = (function () {
       UI.$('qMain').innerHTML = '<b>' + UI.esc(it.name) + '</b> はどこ？';
       UI.$('qSub').textContent = it.yomi || '地図を押して答える';
       MapView.setLabels([]);
-      sheet('');
+      sheet(passButton());
       MapView.fitHome();
     }
   }
@@ -83,7 +83,13 @@ var Quiz = (function () {
       return '<button type="button" class="btn' + cls + '" data-pick="' + UI.esc(c.id) + '"' + (picked ? ' disabled' : '') + '>' + UI.esc(c.name) + '</button>';
     }).join('') + '</div>';
     if (picked) html += roadDetail(it.id, picked === it.id) + nextButton();
+    else html += passButton();
     sheet(html);
+  }
+
+  // わからないときのパス＝まちがえたのと同じあつかい（正解を見せて、その回の最後にもう1回出す・苦手にも載る）
+  function passButton() {
+    return '<button type="button" class="btn wide pass" id="btnPass">わからない（パス）</button>';
   }
 
   function nextButton() {
@@ -92,13 +98,13 @@ var Quiz = (function () {
   }
 
   function roadDetail(id, ok) {
-    return '<div class="res ' + (ok ? 'ok' : 'ng') + '" style="margin-top:10px">' + (ok ? '○ 正解' : '× 正解は ' + UI.esc(Data.roadLabel(id))) + '</div>' +
+    return '<div class="res ' + (ok ? 'ok' : 'ng') + '" style="margin-top:10px">' + (ok ? '○ 正解' : (S.passed ? 'パス　' : '× ') + '正解は ' + UI.esc(Data.roadLabel(id))) + '</div>' +
       Data.roadDetailHtml(id);
   }
 
   function areaDetail(it, ok, pickedName) {
     var set = S.set;
-    var html = '<div class="res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解' : '× 押したのは「' + UI.esc(pickedName) + '」') + '</div>';
+    var html = '<div class="res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解' : S.passed ? 'パス　正解はここ' : '× 押したのは「' + UI.esc(pickedName) + '」') + '</div>';
     html += '<div class="ans">' + UI.esc(it.name) + (it.yomi ? '<small>' + UI.esc(it.yomi) + '</small>' : '') + '</div>';
     if (set.mode === 'city') {
       var t = Data.cityTane(it.id);
@@ -109,9 +115,10 @@ var Quiz = (function () {
     return html;
   }
 
-  function finish(ok) {
+  function finish(ok, passed) {
     var q = cur();
     S.waiting = false;
+    S.passed = !!passed;
     if (!q.again) {
       Store.record(q.it.key, ok);
       S.results.push({ it: q.it, ok: ok });
@@ -121,9 +128,22 @@ var Quiz = (function () {
 
   function onTap(hit) {
     if (!S || !S.waiting || S.set.mode === 'road' || !hit.area) return;
-    var q = cur(), it = q.it, ok = hit.area === it.id;
+    var ok = hit.area === cur().it.id;
     var picked = S.set.items.filter(function (x) { return x.id === hit.area; })[0];
     finish(ok);
+    revealArea(ok, picked);
+  }
+
+  function onPass() {
+    if (!S || !S.waiting) return;
+    finish(false, true);
+    if (S.set.mode === 'road') renderChoices('-');
+    else revealArea(false, null);
+  }
+
+  // 地図で答える問題の正解発表（押した所がまちがいなら、そこも赤で出す）
+  function revealArea(ok, picked) {
+    var it = cur().it;
     MapView.mark(it.id, 'ok');
     var lbs = [{ text: it.name, at: it.c, cls: 'ok' }];
     if (!ok && picked) {
@@ -182,6 +202,7 @@ var Quiz = (function () {
     var b = e.target.closest('button');
     if (!b || !S) return;
     if (b.id === 'btnNext') next();
+    else if (b.id === 'btnPass') onPass();
     else if (b.dataset.pick) onPick(b.dataset.pick);
   });
   UI.$('result').addEventListener('click', function (e) {
